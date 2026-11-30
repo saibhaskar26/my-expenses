@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4f46e5">
+<title>My Expenses</title>
+<style>
+:root{--bg:#f4f5fb;--card:#fff;--text:#1a1d29;--muted:#555b70;--line:#e2e5ef;--accent:#4f46e5;--soft:#eef0ff;--red:#b91c1c;--redbg:#fef2f2;--green:#047857;color-scheme:light}
+:root[data-theme="dark"]{--bg:#0f1117;--card:#181b25;--text:#eef0f7;--muted:#a3a9be;--line:#2a2f3e;--accent:#818cf8;--soft:#222545;--red:#fca5a5;--redbg:#3b1a1a;--green:#6ee7b7;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#0f1117;--card:#181b25;--text:#eef0f7;--muted:#a3a9be;--line:#2a2f3e;--accent:#818cf8;--soft:#222545;--red:#fca5a5;--redbg:#3b1a1a;--green:#6ee7b7;color-scheme:dark}}
+*{box-sizing:border-box;margin:0;padding:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-top:env(safe-area-inset-top,0px)}
+.wrap{max-width:640px;margin:0 auto;padding:20px 16px 170px}
+.page{display:none}.page.active{display:block}
+h1{font-size:26px;font-weight:700;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+.card h2{font-size:17px;font-weight:700;margin-bottom:6px}
+.card h3{font-size:15px;font-weight:700;margin:14px 0 4px}
+.hint{color:var(--muted);font-size:15px;margin-bottom:10px;line-height:1.45}
+.alert-box{background:var(--redbg);color:var(--red);border-radius:14px;padding:12px 14px;margin-bottom:12px;font-weight:600}.alert-box summary{cursor:pointer;min-height:44px;display:flex;align-items:center}.alert-box ul{margin:6px 0 0 18px;font-weight:500;line-height:1.7}.warn-bar{background:var(--redbg);color:var(--red);border-radius:14px;padding:12px 14px;margin-bottom:10px;font-size:15px;font-weight:600}
+.hero{background:linear-gradient(135deg,#4338ca,#6d28d9);color:#fff;border-radius:20px;padding:22px;margin-bottom:14px}
+.hero.warn{background:linear-gradient(135deg,#b91c1c,#9f1239)}
+.hero .l{font-size:16px;opacity:.95}
+.hero .v{font-size:38px;font-weight:700;margin:4px 0 12px;font-variant-numeric:tabular-nums}
+.meter{height:10px;background:rgba(255,255,255,.3);border-radius:10px;overflow:hidden}
+.meter i{display:block;height:100%;background:#fff;border-radius:10px;transition:width .4s}
+.hero .sm{font-size:15px;margin-top:12px;opacity:.95;line-height:1.4}
+.mnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.mnav b{font-size:17px}
+.mnav button{width:48px;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:22px}
+.mnav button:disabled{opacity:.35;cursor:default}
+.day{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px;color:var(--muted);margin:16px 0 6px;font-weight:700}.day-total{color:var(--red);font-variant-numeric:tabular-nums}
+.item{display:flex;align-items:center;gap:12px;padding:10px 10px 10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin-bottom:8px;min-height:64px}
+.ic{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.ic.letter{border-radius:50%;color:#fff;font-weight:700;font-size:18px}
+.item .info{flex:1;min-width:0;cursor:pointer}
+.item .cat{font-weight:600;font-size:16px}
+.item .note{color:var(--muted);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.amt{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:16px}
+.amt.in{color:var(--green)}
+.icon-btn{background:none;border:none;color:var(--muted);width:44px;height:44px;border-radius:12px;font-size:18px;padding:0}
+.icon-btn:hover{color:var(--red);background:var(--soft)}
+.more{width:100%;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:600;margin-top:8px}
+.search{width:100%;font-size:16px;padding:13px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);margin-bottom:10px;min-height:48px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;scrollbar-width:none}
+.chip{flex-shrink:0;border:1px solid var(--line);background:var(--card);padding:0 16px;border-radius:999px;font-size:15px}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.empty{text-align:center;padding:30px 14px;color:var(--muted);line-height:1.5}
+.empty .big{font-size:44px;margin-bottom:6px}
+.empty h3{color:var(--text);font-size:19px;margin-bottom:6px}
+.link{background:none;border:none;color:var(--accent);font-weight:700;padding:8px 0;min-height:44px;text-align:left}
+.donut-row{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.donut{width:170px;height:170px;border-radius:50%;position:relative;flex-shrink:0}
+.donut::after{content:"";position:absolute;inset:32px;background:var(--card);border-radius:50%}
+.donut-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:1;font-size:14px;color:var(--muted);text-align:center}
+.donut-c b{font-size:18px;color:var(--text)}
+.legend{flex:1;min-width:200px;display:flex;flex-direction:column;gap:6px}
+.leg{background:none;border:none;text-align:left;width:100%;padding:8px;margin:-8px;border-radius:12px;min-height:44px}
+.leg:hover{background:var(--soft)}
+.leg-top{display:flex;justify-content:space-between;font-size:15px;gap:8px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:middle}
+.summary{font-size:15px;margin-top:14px;padding:12px 14px;background:var(--soft);border-radius:14px;line-height:1.4}
+.track{height:10px;background:var(--line);border-radius:10px;overflow:hidden;margin-top:6px}
+.track i{display:block;height:100%;border-radius:10px;transition:width .4s}
+.bars{display:flex;align-items:flex-end;gap:8px;height:190px}
+.bar{min-width:0;flex:1 1 0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;background:none;border:none;padding:0;min-height:0}
+.bar .f{width:100%;max-width:44px;border-radius:10px 10px 6px 6px;background:#818cf8;min-height:4px}
+.bar.cur .f{background:linear-gradient(180deg,#8b5cf6,#4f46e5)}
+.bar.sel .f{outline:3px solid var(--accent);outline-offset:2px}
+.bar .a{font-size:12px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.bar .m{font-size:14px;color:var(--muted)}
+.bar.cur .m{color:var(--text);font-weight:700}
+.lim{padding:12px 0;border-bottom:1px solid var(--line)}
+.lim:last-child{border-bottom:none}
+.lim .top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:16px}
+.lim small{color:var(--muted);font-size:14px}
+.lim small.over{color:var(--red);font-weight:700}
+.lim input{width:120px;font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);text-align:right;min-height:44px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--line);gap:12px;min-height:64px}
+.row:last-child{border-bottom:none}
+.row small{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+.row select,.row input{font-size:16px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);min-height:44px}
+.row input{width:120px;text-align:right}
+.danger{background:none;border:none;color:var(--red);font-weight:700;padding:10px;min-height:44px}
+.btn{padding:0 18px;border-radius:14px;border:none;font-size:16px;font-weight:700;min-height:48px}
+.btn.soft{background:var(--soft);color:var(--accent)}
+.btn.main{background:var(--accent);color:#fff}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px}
+.seg button{padding:0;border:none;background:none;border-radius:11px;color:var(--muted);font-weight:700;font-size:17px;min-height:48px}
+.seg button.on{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.seg button.on.out{color:var(--red)}
+.seg button.on.in{color:var(--green)}
+.swatches{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 4px}
+.sw{width:40px;height:40px;border-radius:50%;border:3px solid transparent;padding:0;min-height:40px}
+.sw.on{border-color:var(--text);box-shadow:0 0 0 2px var(--card) inset}
+.catrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);min-height:56px}
+.catrow:last-child{border-bottom:none}
+.catrow .n{flex:1;font-size:16px}
+.catrow small{color:var(--muted);font-size:14px;display:block}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+nav button{flex:1;max-width:140px;background:none;border:none;color:var(--muted);font-size:13px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;border-radius:14px;min-height:56px;font-weight:600}
+nav button .e{font-size:22px;line-height:1}
+nav button.on{color:var(--accent);background:var(--soft)}
+.add{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));background:var(--accent);color:#fff;border:none;border-radius:999px;padding:0 24px;min-height:56px;font-size:17px;font-weight:700;box-shadow:0 10px 28px rgba(79,70,229,.45);z-index:4;white-space:nowrap}
+.add[hidden]{display:none}
+.snack{position:fixed;left:16px;right:16px;bottom:calc(170px + env(safe-area-inset-bottom,0px));max-width:608px;margin:0 auto;background:#1a1d29;color:#fff;border-radius:14px;padding:14px 16px;display:none;justify-content:space-between;align-items:center;gap:12px;font-size:15px;z-index:8}
+.snack.show{display:flex}
+.snack button{background:none;border:none;color:#a5b4fc;font-weight:700;padding:8px;min-height:44px}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:10}
+.overlay.open{display:flex}
+.sheet{background:var(--card);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px))}
+.sheet h3{font-size:21px;margin-bottom:14px}
+label{display:block;font-size:15px;color:var(--muted);margin:14px 0 6px;font-weight:600}
+input,select{width:100%;font-size:17px;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);min-height:48px}
+.amt-in{font-size:32px;font-weight:700;text-align:center}
+.quick{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.quick button{flex-shrink:0;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:0 14px;font-size:15px}
+.err{color:var(--red);font-size:15px;min-height:22px;margin-top:8px;font-weight:600}
+.btns{display:flex;gap:10px;margin-top:8px}
+.btns .btn{flex:1}
+@media (min-width:600px){.add{left:auto;right:calc(50% - 300px);transform:none}.snack{left:50%;transform:translateX(-50%);width:608px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="warn-bar" id="storeWarn" hidden>Entries cannot be saved in this browser window. Open the page in a normal (non-private) window.</div>
+
+  <section class="page active" id="p-home">
+    <h1 id="greet">Home</h1>
+    <div id="homeBody"></div>
+  </section>
+
+  <section class="page" id="p-history">
+    <h1>History</h1>
+    <input class="search" id="search" type="search" placeholder="Search notes or categories" aria-label="Search entries">
+    <div class="chips" id="chips"></div>
+    <div id="list"></div>
+  </section>
+
+  <section class="page" id="p-charts">
+    <h1>Charts</h1>
+    <div id="chartBody"></div>
+  </section>
+
+  <section class="page" id="p-settings">
+    <h1>Settings</h1>
+    <p class="hint">Your entries are saved only in this browser. Nothing is sent online.</p>
+    <div class="card">
+      <div class="row"><div>Appearance<small>Match your device, or choose light or dark</small></div>
+        <select id="theme" aria-label="Appearance"><option value="system">Match device</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
+      <div class="row"><div>Currency<small>Used for all amounts</small></div>
+        <select id="currency" aria-label="Currency">
+          <option value="USD">US Dollar ($)</option><option value="EUR">Euro (€)</option>
+          <option value="GBP">British Pound (£)</option><option value="INR">Indian Rupee (₹)</option><option value="JPY">Japanese Yen (¥)</option>
+        </select></div>
+      <div class="row"><div>Monthly budget (optional)<small>Leave empty if you do not want a budget</small></div>
+        <input id="budget" type="number" inputmode="decimal" min="0" step="50" aria-label="Monthly budget"></div>
+      <div class="row"><div>Categories<small>Add your own, such as Classes or School fees</small></div>
+        <button class="btn soft" data-go="categories">Manage</button></div>
+    </div>
+    <div class="card">
+      <div class="row" id="exRow"><div>Example entries<small>Adds sample data so you can see the charts</small></div>
+        <button class="btn soft" id="sample">Add examples</button></div>
+      <div class="row"><div>Delete everything<small>Removes all entries. This cannot be undone.</small></div>
+        <button class="danger" id="wipe">Delete all</button></div>
+    </div>
+    <div class="card">
+      <h2>Backup &amp; restore</h2><p class="hint">Bring your entries from the older version. Copy the text there, paste it here, then tap Restore. Entries already here are not duplicated.</p><button class="more" id="exportNew">Show my data</button><textarea id="exBoxNew" readonly style="width:100%;min-height:110px;font:12px monospace;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);margin:8px 0"></textarea><button class="more" id="copyNew">Copy</button><textarea id="importBox" placeholder="Paste backup text here" style="width:100%;min-height:110px;font:12px monospace;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);margin:8px 0"></textarea><button class="more" id="restoreBtn">Restore pasted text</button><p class="hint">Or choose a saved backup file:</p><input type="file" id="fileIn" accept=".json,application/json" aria-label="Choose backup file"></div><div class="card"><h2>About &amp; legal</h2>
+      <button class="more" data-go="about">About this app</button>
+      <button class="more" data-go="privacy">Privacy policy</button>
+      <button class="more" data-go="terms">Terms of use</button>
+      <button class="more" data-go="disclaimer">Disclaimer</button>
+      <button class="more" data-go="contact">Contact &amp; support</button>
+    </div>
+  </section>
+
+  <section class="page" id="p-categories">
+    <button class="link" data-go="settings">← Back to Settings</button>
+    <h1>Categories</h1>
+    <div class="card">
+      <h2>Add a category</h2>
+      <p class="hint">Give it a short name, choose whether it is spending or income, and pick a colour.</p>
+      <label for="newName">Name (up to 20 letters)</label>
+      <input id="newName" type="text" maxlength="20" placeholder="For example: School fees">
+      <label>Type</label>
+      <div class="seg" id="newKind" role="group" aria-label="Category type">
+        <button type="button" data-k="out" class="on out">Spent</button>
+        <button type="button" data-k="in">Earned</button>
+      </div>
+      <label>Colour</label>
+      <div class="swatches" id="swatches"></div>
+      <div class="err" id="catErr"></div>
+      <button class="btn main" id="addCat" style="width:100%;margin-top:6px">Add category</button>
+    </div>
+    <div class="card">
+      <h2>Your categories</h2>
+      <div id="customList"></div>
+      <h3>Built-in categories</h3>
+      <p class="hint" id="builtinList"></p>
+    </div>
+  </section>
+
+  <section class="page" id="p-about">
+    <button class="link" data-go="settings">← Back to Settings</button>
+    <h1>About this app</h1>
+    <div class="card">
+      <h2>My Expenses</h2>
+      <p class="hint">A simple way to track what you spend and earn, see how much of your monthly budget is left, and understand where your money goes.</p>
+      <p class="hint">Version 1.1 · Created by [Your Name]</p>
+      <p class="hint">Your entries are saved only in your browser on this device. The app has no accounts and does not send your data to any server.</p>
+    </div>
+  </section>
+
+  <section class="page" id="p-privacy">
+    <button class="link" data-go="settings">← Back to Settings</button>
+    <h1>Privacy policy</h1>
+    <div class="card">
+      <p class="hint">Last updated: 26 November 2026</p>
+      <h2>What we collect</h2>
+      <p class="hint">We do not collect personal information. We do not require sign-up, and we do not receive your name, email, bank details, or expense entries.</p>
+      <h2>Where your data is stored</h2>
+      <p class="hint">Everything you enter (amounts, categories, dates, notes, budgets, and settings) is stored in your browser's local storage on your device. It is not uploaded anywhere.</p>
+      <h2>Cookies and tracking</h2>
+      <p class="hint">The app does not use tracking cookies, analytics, or advertising at this time.</p>
+      <h2>Advertising</h2>
+      <p class="hint">If advertising is added in future, this policy will be updated before it goes live, including the advertising provider, the cookies it uses, and how you can control them.</p>
+      <h2>Your choices</h2>
+      <p class="hint">You can delete all entries at any time in Settings. Clearing your browser's site data also removes them.</p>
+      <h2>Children</h2>
+      <p class="hint">This app is not intended for children under 13.</p>
+      <h2>Contact</h2>
+      <p class="hint">Questions about this policy: [your-email@example.com]</p>
+    </div>
+  </section>
+
+  <section class="page" id="p-terms">
+    <button class="link" data-go="settings">← Back to Settings</button>
+    <h1>Terms of use</h1>
+    <div class="card">
+      <p class="hint">Last updated: 26 November 2026</p>
+      <h2>Using the app</h2>
+      <p class="hint">You may use this app for personal, non-commercial tracking. By using it, you agree to these terms.</p>
+      <h2>Your data</h2>
+      <p class="hint">You are responsible for the accuracy of the entries you make. Because data is stored in your browser, it can be lost if you clear browser data, switch devices, or uninstall the browser. Keep your own records for anything important.</p>
+      <h2>No warranty</h2>
+      <p class="hint">The app is provided as is, without any guarantee that it will be error-free or always available.</p>
+      <h2>Limitation of liability</h2>
+      <p class="hint">To the fullest extent permitted by law, the developer is not liable for any loss arising from use of the app.</p>
+      <h2>Changes</h2>
+      <p class="hint">These terms may be updated. The date at the top shows when they last changed.</p>
+    </div>
+  </section>
+
+  <section class="page" id="p-disclaimer">
+    <button class="link" data-go="settings">← Back to Settings</button>
+    <h1>Disclaimer</h1>
+    <div class="card">
+      <h2>Not financial advice</h2>
+      <p class="hint">This app helps you record and view your own spending. It does not provide financial, tax, or investment advice. Consult a qualified professional for decisions about your money.</p>
+      <h2>Calculations</h2>
+      <p class="hint">Totals, percentages, and budget figures are calculated from the entries you make. They are only as accurate as those entries.</p>
+      <h2>Currency</h2>
+      <p class="hint">Amounts are shown in the currency you select. The app does not convert between currencies or use live exchange rates.</p>
+    </div>
+  </section>
+
+  <section class="page" id="p-contact">
+    <button class="link" data-go="settings">← Back to Settings</button>
+    <h1>Contact &amp; support</h1>
+    <div class="card">
+      <h2>Email us</h2>
+      <p class="hint">[your-email@example.com]. We aim to reply within 3 working days.</p>
+      <h2>Reporting a problem</h2>
+      <p class="hint">Please include what you were doing, what you expected to happen, what happened instead, and your device and browser (for example, Chrome on Android). Do not send bank details or account numbers.</p>
+      <h2>Feature ideas</h2>
+      <p class="hint">We welcome suggestions. Tell us what would make your everyday tracking easier.</p>
+    </div>
+  </section>
+</div>
+
+<button class="add" id="addBtn">+ Add expense</button>
+<div class="snack" id="snack" role="status"><span id="snackMsg"></span><button id="undo">Undo</button></div>
+
+<nav>
+  <button data-tab="home" class="on"><span class="e" aria-hidden="true">🏠</span>Home</button>
+  <button data-tab="history"><span class="e" aria-hidden="true">📋</span>History</button>
+  <button data-tab="charts"><span class="e" aria-hidden="true">📊</span>Charts</button>
+  <button data-tab="settings"><span class="e" aria-hidden="true">⚙️</span>Settings</button>
+</nav>
+
+<div class="overlay" id="overlay">
+  <form class="sheet" id="form" novalidate>
+    <h3 id="ftitle">Add expense</h3>
+    <div class="seg" id="formKind" role="group" aria-label="Spent or earned">
+      <button type="button" data-kind="out" class="on out">Spent</button>
+      <button type="button" data-kind="in">Earned</button>
+    </div>
+    <label for="amount">How much?</label>
+    <input id="amount" class="amt-in" type="number" inputmode="decimal" min="0" placeholder="0">
+    <div id="quickWrap"><label>Quick pick</label><div class="quick" id="quick"></div></div>
+    <label for="cat">What for?</label>
+    <select id="cat"></select>
+    <label for="date">When?</label>
+    <input id="date" type="date">
+    <label for="note">Note (optional)</label>
+    <input id="note" type="text" maxlength="80" placeholder="For example: lunch with Sam">
+    <div class="err" id="err"></div>
+    <div class="btns"><button type="button" class="btn soft" id="cancel">Cancel</button><button type="submit" class="btn main">Save</button></div>
+    <div style="text-align:center;margin-top:6px"><button type="button" class="danger" id="fdel" hidden>Delete this entry</button></div>
+  </form>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const BUILT = {
+  out: [['Food','🍔','#b45309'],['Transport','🚌','#1d4ed8'],['Shopping','🛍️','#be185d'],['Bills','🧾','#6d28d9'],['Health','💊','#047857'],['Entertainment','🎬','#c2410c'],['Other','📦','#475569']],
+  in: [['Salary','💼','#047857'],['Freelance','💻','#0e7490'],['Gift','🎁','#be123c'],['Other income','💰','#4d7c0f']]
+};
+const PALETTE = ['#0f766e','#7e22ce','#c2410c','#1e40af','#be123c','#4d7c0f','#a16207','#0369a1','#9d174d','#334155'];
+const QUICK = [{label:'Coffee',cat:'Food'},{label:'Lunch',cat:'Food'},{label:'Groceries',cat:'Food'},{label:'Taxi',cat:'Transport'},{label:'Bus / train',cat:'Transport'},{label:'Rent / bills',cat:'Bills'}];
+const DEF_LIMITS = {Food:400,Transport:150,Shopping:200,Bills:300,Health:100,Entertainment:120,Other:100};
+const KEY = 'myExpenses_v3', MAX_CUSTOM = 20;
+const pad = n => String(n).padStart(2,'0');
+const dKey = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const mKey = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}`;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const byNewest = (a,b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id);
+
+let storageOK = true;
+function load(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch(e){ return null; } }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(D)); } catch(e){ storageOK = false; } $('storeWarn').hidden = storageOK; }
+let D = load() || {tx:[], budget:0, limits:{}, currency:'USD', theme:'system', custom:[]};
+D.custom = D.custom || []; D.limits = D.limits || {};
+
+/* Categories: built-in plus the user's own */
+function cats(kind){
+  return BUILT[kind].map(([name,icon,color]) => ({name, icon, color, kind, custom:false}))
+    .concat(D.custom.filter(c => c.kind === kind).map(c => ({...c, icon:'', custom:true})));
+}
+const expCats = () => cats('out');
+const findCat = name => [...cats('out'), ...cats('in')].find(c => c.name === name) || {name, icon:'', color:'#475569', custom:false};
+function iconHTML(c){
+  return c.icon ? `<span class="ic" style="background:${c.color}22" aria-hidden="true">${c.icon}</span>`
+    : `<span class="ic letter" style="background:${c.color}" aria-hidden="true">${esc(c.name[0].toUpperCase())}</span>`;
+}
+
+let view = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+let tab = 'home', filter = 'All', q = '', shown = 30, formKind = 'out', editId = null, last = null, snackT = null, catKind = 'out', swatch = PALETTE[0], trendPeriod = 'month', trendDay = null;
+
+const money = n => new Intl.NumberFormat(undefined,{style:'currency',currency:D.currency}).format(n);
+const digits = () => new Intl.NumberFormat(undefined,{style:'currency',currency:D.currency}).resolvedOptions().maximumFractionDigits;
+const inMonth = d => D.tx.filter(t => t.date.startsWith(mKey(d)));
+const sum = (list, kind) => list.filter(t => t.kind === kind).reduce((s,t) => s + t.amount, 0);
+const catSpent = (list, name) => list.filter(t => t.kind === 'out' && t.category === name).reduce((s,t) => s + t.amount, 0);
+const isNow = () => mKey(view) === mKey(new Date());
+const monthName = d => d.toLocaleDateString(undefined,{month:'long', year:'numeric'});
+
+function monthNav(){
+  return `<div class="mnav"><button data-m="-1" aria-label="Previous month">‹</button><b>${monthName(view)}</b>
+    <button data-m="1" aria-label="Next month" ${isNow() ? 'disabled' : ''}>›</button></div>`;
+}
+function welcome(){
+  return `<div class="card empty"><div class="big" aria-hidden="true">🧾</div><h3>Start with your first expense</h3>
+    <p>Tap <b>+ Add expense</b> below to record what you spend or earn.</p></div>`;
+}
+function row(t){
+  const c = findCat(t.category), isIn = t.kind === 'in';
+  return `<div class="item">${iconHTML(c)}
+    <div class="info" data-edit="${t.id}" role="button" tabindex="0"><div class="cat">${esc(t.category)}</div>
+      <div class="note">${esc(t.note || 'No note')}</div></div>
+    <div class="amt ${isIn ? 'in' : ''}">${isIn ? '+' : '−'} ${money(t.amount)}</div>
+    
+    <button class="icon-btn" data-del="${t.id}" aria-label="Delete ${esc(t.category)}">✕</button></div>`;
+}
+
+/* HOME */
+function limitAlerts(over, list){
+  if (!over.length) return '';
+  const rows = over.map(c => `<li>${esc(c.name)}: over by ${money(catSpent(list,c.name) - D.limits[c.name])}</li>`).join('');
+  return `<details class="alert-box"><summary>${over.length} ${over.length === 1 ? 'category is' : 'categories are'} over the monthly limit. Tap to see</summary><ul>${rows}</ul></details>`;
+}
+function renderHome(){
+  const h = new Date().getHours();
+  $('greet').textContent = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+  const body = $('homeBody');
+  if (!D.tx.length) { body.innerHTML = welcome(); return; }
+  const list = inMonth(view), spent = sum(list,'out'), got = sum(list,'in');
+  const left = D.budget - spent, over = D.budget > 0 && left < 0;
+  const pct = D.budget ? Math.min(spent / D.budget * 100, 100) : 0;
+  const overCats = expCats().filter(c => D.limits[c.name] > 0 && catSpent(list,c.name) > D.limits[c.name]);
+  const recent = [...D.tx].sort(byNewest).slice(0,5);
+  body.innerHTML = monthNav() +
+    limitAlerts(overCats, list) + `
+    <div class="hero ${over ? 'warn' : ''}">
+      <div class="l">${D.budget ? (over ? 'Over budget by' : 'Budget left this month') : 'Spent this month'}</div>
+      <div class="v">${money(D.budget ? Math.abs(left) : spent)}</div>
+      ${D.budget ? '<div class="meter" role="img" aria-label="' + Math.round(pct) + ' percent of budget used"><i style="width:' + pct + '%"></i></div>' : ''}
+      <div class="sm">${D.budget ? `Of ${money(D.budget)} budget · ` : ''}Earned ${money(got)} · Spent ${money(spent)}</div>
+    </div>
+    <div class="card"><h2>Recent</h2><p class="hint">Your latest five entries</p>
+      ${recent.length ? recent.map(row).join('') : '<p class="hint">Nothing recorded yet.</p>'}
+      <button class="more" data-go="history">See all in History</button></div>`;
+}
+
+/* HISTORY */
+function renderHistory(){
+  const names = [...expCats(), ...cats('in')].map(c => c.name);
+  $('chips').innerHTML = ['All','Spent','Earned', ...names].map(c => `<button class="chip ${c === filter ? 'on' : ''}" data-chip="${esc(c)}">${esc(c)}</button>`).join('');
+  const el = $('list');
+  if (!D.tx.length) { el.innerHTML = welcome(); return; }
+  const s = q.toLowerCase();
+  const matches = D.tx.filter(t =>
+    (filter === 'All' || (filter === 'Spent' && t.kind === 'out') || (filter === 'Earned' && t.kind === 'in') || t.category === filter) &&
+    (!s || t.category.toLowerCase().includes(s) || (t.note || '').toLowerCase().includes(s))).sort(byNewest);
+  if (!matches.length) { el.innerHTML = '<div class="empty">Nothing matches. Try another word or filter.</div>'; return; }
+  let html = '', day = '';
+  matches.slice(0, shown).forEach(t => {
+    if (t.date !== day) { day = t.date; const [y,m,d] = t.date.split('-').map(Number);
+      html += `<div class="day"><span>${new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})}</span><span class="day-total">Spent ${money(sum(D.tx.filter(x => x.date === t.date), 'out'))}</span></div>`; }
+    html += row(t);
+  });
+  if (matches.length > shown) html += `<button class="more" data-more>Show more (${matches.length - shown} left)</button>`;
+  el.innerHTML = html;
+}
+
+/* TREND */
+function trendBuckets(){
+  const now = new Date(), out = [];
+  const spendOn = (from, to) => sum(D.tx.filter(t => t.date >= from && t.date <= to), 'out');
+  const dim = new Date(view.getFullYear(), view.getMonth()+1, 0).getDate();
+  if (trendPeriod === 'day') {
+    const last = isNow() ? now.getDate() : dim;
+    for (let day = 1; day <= last; day++) {
+      const k = `${mKey(view)}-${pad(day)}`;
+      out.push({d:new Date(view.getFullYear(), view.getMonth(), day), label:(day === 1 || day % 5 === 0) ? `${day}` : '', total:spendOn(k,k), key:k, cur: isNow() && day === now.getDate(), sel: k === trendDay});
+    }
+  } else if (trendPeriod === 'week') {
+    for (let start = 1; start <= dim; start += 7) {
+      const end = Math.min(start + 6, dim);
+      const from = `${mKey(view)}-${pad(start)}`, to = `${mKey(view)}-${pad(end)}`;
+      const cur = isNow() && now.getDate() >= start && now.getDate() <= end;
+      out.push({d:new Date(view.getFullYear(), view.getMonth(), start), label:`${start}–${end}`, total:spendOn(from,to), cur, sel:false});
+    }
+  } else {
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date(view.getFullYear(), view.getMonth()-i, 1);
+      out.push({d, label:d.toLocaleDateString(undefined,{month:'short'}), total:sum(inMonth(d),'out'), cur:i===0, sel:mKey(d)===mKey(view)});
+    }
+  }
+  return out;
+}
+/* CHARTS */
+function renderCharts(){
+  const body = $('chartBody');
+  if (!D.tx.length) { body.innerHTML = welcome(); return; }
+  const list = inMonth(view).filter(t => t.kind === 'out');
+  const cs = expCats();
+  const totals = {}; cs.forEach(c => totals[c.name] = catSpent(list, c.name));
+  const total = Object.values(totals).reduce((a,b) => a+b, 0);
+  const parts = cs.filter(c => totals[c.name] > 0).map(c => [c, totals[c.name]]).sort((a,b) => b[1]-a[1]);
+  let acc = 0;
+  const grad = parts.length ? `conic-gradient(${parts.map(([c,v]) => { const s = acc/total*360; acc += v; return `${c.color} ${s}deg ${acc/total*360}deg`; }).join(',')})` : 'var(--line)';
+  const legend = parts.length ? parts.map(([c,v]) => `<button class="leg" data-cat="${esc(c.name)}">
+      <div class="leg-top"><span><span class="dot" style="background:${c.color}"></span>${esc(c.name)}</span>
+      <span>${money(v)} (${Math.round(v/total*100)}%)</span></div></button>`).join('')
+    : '<p class="hint">No spending recorded this month.</p>';
+  const summary = parts.length ? `${esc(parts[0][0].name)} is your largest category at ${Math.round(parts[0][1]/total*100)}% of spending this month.` : '';
+  const months = trendBuckets();
+  const dayPick = trendPeriod === 'day' ? (months.find(m => m.key === trendDay) || months.find(m => m.cur) || null) : null;
+  const dayDetail = dayPick ? `<div class="summary">${dayPick.d.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})}: spent ${dayPick.total ? money(dayPick.total) : 'nothing'}</div>` : '';
+  
+  const max = Math.max(...months.map(m => m.total), 1);
+
+  body.innerHTML = monthNav() + `
+    <div class="card"><h2>Where your money went</h2>
+      <p class="hint">Tap a category to see its entries</p>
+      <div class="donut-row"><div class="donut" role="img" aria-label="${summary ? 'Spending by category' : 'No spending this month'}" style="background:${grad}"><div class="donut-c"><div><b>${money(total)}</b><br>spent</div></div></div>
+      <div class="legend">${legend}</div></div>
+      ${summary ? `<div class="summary">${summary}</div>` : ''}</div>
+    <div class="card"><h2>Spending trend</h2><div class="chips">${['day','week','month'].map(p => '<button class="chip ' + (trendPeriod === p ? 'on' : '') + '" data-period="' + p + '">' + ({day:'Daily',week:'Weekly',month:'Monthly'})[p] + '</button>').join('')}</div><p class="hint">${trendPeriod === 'day' ? 'Spending on each day of the month' : trendPeriod === 'week' ? 'Spending in each week of the month' : 'Tap a month to view it'}</p>
+      <div class="bars" style="${trendPeriod === 'day' ? 'overflow-x:auto;gap:4px;padding-bottom:6px' : ''}">${months.map(m => `<button class="bar ${m.cur ? 'cur' : ''} ${m.sel ? 'sel' : ''}" data-month="${mKey(m.d)}" data-pick="${m.key || ''}" style="${trendPeriod === 'day' ? 'min-width:20px' : ''}" aria-label="${m.label}: ${money(m.total)}">
+        <span class="a">${m.total && trendPeriod !== 'day' ? money(m.total) : ''}</span>
+        <span class="f" style="height:${m.total/max*100}%"></span>
+        <span class="m">${m.label}</span></button>`).join('')}</div>${dayDetail}</div>
+    <div class="card"><h2>Monthly limit per category</h2><p class="hint">We will warn you when you go over</p>
+      ${cs.map(c => {
+        const spent = totals[c.name], lim = D.limits[c.name] || 0, over = lim > 0 && spent > lim;
+        const p = lim ? Math.min(spent/lim*100, 100) : 0;
+        return `<div class="lim"><div class="top"><span>${esc(c.name)}</span>
+          <input type="number" min="0" step="10" value="${lim}" data-limit="${esc(c.name)}" aria-label="${esc(c.name)} monthly limit"></div>
+          <small class="${over ? 'over' : ''}">${money(spent)} spent${lim ? (over ? ' · over the limit' : ` of ${money(lim)}`) : ' · no limit set'}</small>
+          <div class="track"><i style="width:${p}%;background:${over ? 'var(--red)' : c.color}"></i></div></div>`;
+      }).join('')}</div>`;
+}
+
+/* SETTINGS */
+function renderSettings(){
+  $('currency').value = D.currency;
+  $('budget').value = D.budget ? String(D.budget) : '';
+  $('theme').value = D.theme || 'system';
+  $('exRow').hidden = D.tx.length > 0;
+}
+function applyTheme(){
+  const t = D.theme || 'system';
+  if (t === 'system') document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.setAttribute('data-theme', t);
+}
+
+/* CATEGORIES PAGE */
+function renderSwatches(){
+  $('swatches').innerHTML = PALETTE.map(c => `<button type="button" class="sw ${c === swatch ? 'on' : ''}" data-sw="${c}" style="background:${c}" aria-label="Colour ${c}"></button>`).join('');
+}
+function renderCategories(){
+  renderSwatches();
+  document.querySelectorAll('#newKind button').forEach(b => b.className = b.dataset.k === catKind ? `on ${catKind}` : b.dataset.k);
+  const mine = D.custom;
+  $('customList').innerHTML = mine.length ? mine.map(c => `<div class="catrow">
+      <span class="ic letter" style="background:${c.color}">${esc(c.name[0].toUpperCase())}</span>
+      <div class="n">${esc(c.name)}<small>${c.kind === 'out' ? 'Spent' : 'Earned'}</small></div>
+      <button class="icon-btn" data-delcat="${esc(c.name)}" aria-label="Delete ${esc(c.name)}">✕</button></div>`).join('')
+    : '<p class="hint">You have not added any categories yet.</p>';
+  $('builtinList').textContent = [...BUILT.out, ...BUILT.in].map(b => b[0]).join(', ');
+}
+function addCategory(){
+  const name = $('newName').value.trim().replace(/\s+/g,' ');
+  const err = $('catErr');
+  if (!name) { err.textContent = 'Please enter a name.'; return; }
+  if (name.length > 20) { err.textContent = 'Please keep the name to 20 letters or fewer.'; return; }
+  if (D.custom.length >= MAX_CUSTOM) { err.textContent = `You can add up to ${MAX_CUSTOM} categories.`; return; }
+  const taken = [...cats('out'), ...cats('in')].some(c => c.name.toLowerCase() === name.toLowerCase());
+  if (taken) { err.textContent = 'That name is already in use. Please choose another.'; return; }
+  D.custom.push({name, kind: catKind, color: swatch});
+  $('newName').value = ''; err.textContent = '';
+  refresh(); renderCategories();
+  toast(`Added “${name}”`);
+}
+let armedCat = null;
+function deleteCategory(name, btn){
+  if (armedCat !== name) {
+    armedCat = name; btn.textContent = 'Tap again';
+    setTimeout(() => { if (armedCat === name) { armedCat = null; btn.textContent = '✕'; } }, 3000);
+    return;
+  }
+  armedCat = null;
+  const c = D.custom.find(x => x.name === name); if (!c) return;
+  const fallback = c.kind === 'out' ? 'Other' : 'Other income';
+  const moved = D.tx.filter(t => t.category === name);
+  moved.forEach(t => t.category = fallback);
+  D.custom = D.custom.filter(x => x.name !== name);
+  delete D.limits[name];
+  refresh(); renderCategories();
+  toast(moved.length ? `Deleted. ${moved.length} ${moved.length === 1 ? 'entry' : 'entries'} moved to ${fallback}` : 'Category deleted');
+}
+
+/* NAV */
+const RENDER = {home: renderHome, history: renderHistory, charts: renderCharts, settings: renderSettings, categories: renderCategories,
+  about: () => {}, privacy: () => {}, terms: () => {}, disclaimer: () => {}, contact: () => {}};
+function go(t){
+  tab = t;
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'p-' + t));
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  $('addBtn').hidden = !['home','history','charts'].includes(t);
+  RENDER[t](); window.scrollTo({top:0});
+}
+const refresh = () => { save(); RENDER[tab](); };
+
+function toast(msg, undo){
+  $('snackMsg').textContent = msg;
+  $('undo').hidden = !undo;
+  $('snack').classList.add('show');
+  clearTimeout(snackT); snackT = setTimeout(() => $('snack').classList.remove('show'), 5000);
+}
+function removeTx(id){
+  const t = D.tx.find(x => x.id === id); if (!t) return;
+  last = t; D.tx = D.tx.filter(x => x.id !== id); refresh(); toast('Entry deleted', true);
+}
+$('undo').addEventListener('click', () => {
+  if (last) { D.tx.push(last); last = null; refresh(); }
+  $('snack').classList.remove('show');
+});
+
+/* EVENTS */
+document.querySelector('nav').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) go(b.dataset.tab); });
+$('addBtn').addEventListener('click', () => openForm());
+document.addEventListener('click', e => {
+  const t = e.target;
+  const g = t.closest('[data-go]'); if (g) { go(g.dataset.go); return; }
+  const m = t.closest('[data-m]');
+  if (m && !m.disabled) { const d = new Date(view.getFullYear(), view.getMonth() + +m.dataset.m, 1); if (d <= new Date(new Date().getFullYear(), new Date().getMonth(), 1)) { view = d; refresh(); } return; }
+  const bar = t.closest('[data-month]');
+  if (bar) { if (trendPeriod === 'day') { trendDay = bar.dataset.pick; refresh(); return; } const [y,mo] = bar.dataset.month.split('-').map(Number); view = new Date(y, mo-1, 1); refresh(); return; }
+  const c = t.closest('[data-cat]');
+  if (c) { filter = c.dataset.cat; q = ''; $('search').value = ''; go('history'); return; }
+  const ch = t.closest('[data-chip]'); if (ch) { filter = ch.dataset.chip; renderHistory(); return; }
+  const per = t.closest('[data-period]'); if (per) { trendPeriod = per.dataset.period; refresh(); return; }
+  const dl = t.closest('[data-del]'); if (dl) { removeTx(dl.dataset.del); return; }
+  const ed = t.closest('[data-edit]'); if (ed) { const x = D.tx.find(y => y.id === ed.dataset.edit); if (x) openForm(x); return; }
+  const dc = t.closest('[data-delcat]'); if (dc) { deleteCategory(dc.dataset.delcat, dc); return; }
+  const sw = t.closest('[data-sw]'); if (sw) { swatch = sw.dataset.sw; renderSwatches(); return; }
+  if (t.closest('[data-more]')) { shown += 30; renderHistory(); return; }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.matches('[data-edit]')) { const x = D.tx.find(y => y.id === e.target.dataset.edit); if (x) openForm(x); }
+});
+$('search').addEventListener('input', e => { q = e.target.value.trim(); shown = 30; renderHistory(); });
+$('chartBody').addEventListener('change', e => {
+  const c = e.target.dataset.limit; if (!c) return;
+  D.limits[c] = Math.max(0, parseFloat(e.target.value) || 0); refresh();
+});
+$('currency').addEventListener('change', e => { D.currency = e.target.value; refresh(); });
+$('budget').addEventListener('change', e => { D.budget = Math.max(0, parseFloat(e.target.value) || 0); refresh(); });
+$('theme').addEventListener('change', e => { D.theme = e.target.value; applyTheme(); save(); });
+document.querySelectorAll('#newKind button').forEach(b => b.addEventListener('click', () => { catKind = b.dataset.k; renderCategories(); }));
+$('addCat').addEventListener('click', addCategory);
+function addExamples(){
+  if (D.tx.length) return;
+  const now = new Date(), names = ['Groceries','Coffee','Bus pass','Movie night','Electric bill','Pharmacy','Dinner out','Taxi','Gym'];
+  const ks = BUILT.out.map(b => b[0]);
+  for (let m = 0; m < 6; m++) {
+    const first = new Date(now.getFullYear(), now.getMonth() - m, 1);
+    D.tx.push({id:uid(), kind:'in', amount:3200, category:'Salary', date:dKey(first), note:'Monthly pay'});
+    for (let i = 0; i < 10; i++) {
+      const d = new Date(now.getFullYear(), now.getMonth() - m, 1 + Math.floor(Math.random()*27));
+      D.tx.push({id:uid(), kind:'out', amount:Math.round((4+Math.random()*110)*100)/100, category:ks[Math.floor(Math.random()*ks.length)], date:dKey(d), note:names[Math.floor(Math.random()*names.length)]});
+    }
+  }
+  refresh(); toast('Example entries added');
+}
+$('sample').addEventListener('click', addExamples);
+function restoreBackup(text){
+  let data; try { data = JSON.parse(text); } catch(e){ return toast('That text is not a valid backup.'); }
+  if (!data || !Array.isArray(data.tx)) return toast('No entries were found in that backup.');
+  const ok = t => t && (t.kind === 'out' || t.kind === 'in') && typeof t.amount === 'number' && t.amount > 0 && /^\d{4}-\d{2}-\d{2}$/.test(t.date) && typeof t.category === 'string';
+  const have = new Set(D.tx.map(t => String(t.id)));
+  let added = 0;
+  data.tx.filter(ok).forEach(t => {
+    const id = String(t.id || uid());
+    if (have.has(id)) return;
+    have.add(id);
+    D.tx.push({id, kind: t.kind, category: t.category, amount: t.amount, date: t.date, note: String(t.note || '').slice(0, 80)});
+    added++;
+  });
+  if (data.limits) D.limits = {...data.limits, ...D.limits};
+  refresh();
+  toast(added ? `Restored ${added} entries.` : 'Nothing new to restore. These entries are already here.');
+}
+$('exportNew').addEventListener('click', () => { $('exBoxNew').value = JSON.stringify({tx: D.tx, limits: D.limits}); });
+$('copyNew').addEventListener('click', async () => { const box = $('exBoxNew'); if (!box.value) box.value = JSON.stringify({tx: D.tx, limits: D.limits}); try { await navigator.clipboard.writeText(box.value); toast('Copied.'); } catch(e) { box.select(); toast('Select the text and copy it.'); } });
+$('restoreBtn').addEventListener('click', () => restoreBackup($('importBox').value));
+$('fileIn').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => restoreBackup(String(r.result)); r.readAsText(f); });
+let armed = null;
+$('wipe').addEventListener('click', e => {
+  const btn = e.currentTarget;
+  if (armed === btn) { armed = null; btn.textContent = 'Delete all'; D.tx = []; last = null; refresh(); toast('All entries deleted'); return; }
+  armed = btn; btn.textContent = 'Tap again to confirm';
+  setTimeout(() => { if (armed === btn) { armed = null; btn.textContent = 'Delete all'; } }, 3000);
+});
+
+/* FORM */
+const overlay = $('overlay'), cat = $('cat');
+function setKind(k){
+  formKind = k;
+  document.querySelectorAll('#formKind button').forEach(b => { const on = b.dataset.kind === k; b.className = on ? `on ${k}` : b.dataset.kind; });
+  cat.innerHTML = cats(k).map(c => `<option>${esc(c.name)}</option>`).join('');
+  $('quickWrap').hidden = k !== 'out';
+  $('quick').innerHTML = QUICK.map((qk,i) => `<button type="button" data-quick="${i}">${qk.label}</button>`).join('');
+}
+document.querySelectorAll('#formKind button').forEach(b => b.addEventListener('click', () => setKind(b.dataset.kind)));
+$('quick').addEventListener('click', e => {
+  const b = e.target.closest('[data-quick]'); if (!b) return;
+  const qk = QUICK[+b.dataset.quick];
+  if (cats('out').some(c => c.name === qk.cat)) cat.value = qk.cat;
+  $('note').value = qk.label;
+});
+function openForm(t){
+  editId = t ? t.id : null;
+  $('ftitle').textContent = t ? 'Edit entry' : 'Add expense';
+  $('fdel').hidden = !t;
+  setKind(t ? t.kind : 'out');
+  const a = $('amount');
+  a.step = String(1 / Math.pow(10, digits()));
+  a.value = t ? t.amount : '';
+  if (t && [...cats(t.kind)].some(c => c.name === t.category)) cat.value = t.category;
+  $('date').max = dKey(new Date());
+  $('date').value = t ? t.date : dKey(new Date());
+  $('note').value = t ? (t.note || '') : '';
+  $('err').textContent = '';
+  overlay.classList.add('open');
+  setTimeout(() => a.focus(), 60);
+}
+const closeForm = () => overlay.classList.remove('open');
+$('cancel').addEventListener('click', closeForm);
+overlay.addEventListener('click', e => { if (e.target === overlay) closeForm(); });
+$('fdel').addEventListener('click', () => { const id = editId; closeForm(); removeTx(id); });
+$('form').addEventListener('submit', e => {
+  e.preventDefault();
+  const amount = parseFloat($('amount').value);
+  const date = $('date').value;
+  if (!amount || amount <= 0) { $('err').textContent = 'Please enter an amount greater than zero.'; return; }
+  if (!date) { $('err').textContent = 'Please choose a date.'; return; }
+  if (date > dKey(new Date())) { $('err').textContent = 'Future dates cannot be used. Please choose today or an earlier date.'; return; }
+  const f = 10 ** digits();
+  const data = {kind: formKind, amount: Math.round(amount * f) / f, category: cat.value, date, note: $('note').value.trim().slice(0,80)};
+  if (editId) Object.assign(D.tx.find(x => x.id === editId), data);
+  else D.tx.push({id: uid(), ...data});
+  closeForm();
+  const d = new Date(+date.slice(0,4), +date.slice(5,7)-1, 1);
+  const moved = mKey(d) !== mKey(view);
+  if (moved) view = d;
+  refresh();
+  toast(moved ? `Saved to ${monthName(d)}` : (editId ? 'Changes saved' : 'Expense added'));
+});
+
+applyTheme();
+save();
+go('home');
+</script>
+</body>
+</html>
